@@ -3,5 +3,5 @@ pytest==8.4.2
 httpx==0.28.1
 ruff==0.12.12
 playwright==1.62.0
-pycocotools==2.0.10
+pycocotools==2.0.11
 pip-audit==2.10.1
