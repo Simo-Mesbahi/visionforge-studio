@@ -1,4 +1,4 @@
-FROM python:3.12-slim-bookworm
+FROM python:3.13-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/src \
     VF_WEIGHTS_DIR=/app/models/weights VF_PROVIDER=CPUExecutionProvider \
     VF_CACHE_SESSIONS=1 VF_ORT_THREADS=2 VF_MAX_CONCURRENT=2
