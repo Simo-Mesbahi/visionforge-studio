@@ -16,7 +16,7 @@ packaging==26.4
 pillow==13.0.0
 protobuf==7.37.0
 pydantic==2.13.4
-pydantic-core==2.46.4
+pydantic-core==2.50.5
 python-multipart==0.0.32
 starlette==1.10.0
 sympy==1.14.0
