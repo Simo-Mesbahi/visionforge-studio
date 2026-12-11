@@ -1,0 +1,114 @@
+# Reference manifest: replace image with your immutable registry image digest.
+# Create secret visionforge-api with key api-key before applying.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: visionforge
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: visionforge
+  template:
+    metadata:
+      labels:
+        app: visionforge
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: inference
+          image: visionforge-studio:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: VF_REQUIRE_API_KEY
+              value: "true"
+            - name: VF_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: visionforge-api
+                  key: api-key
+            - name: VF_DOCS
+              value: "false"
+            - name: VF_ORT_THREADS
+              value: "2"
+            - name: VF_MAX_CONCURRENT
+              value: "2"
+          resources:
+            requests:
+              cpu: "1"
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          startupProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            failureThreshold: 30
+            periodSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 15
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 100Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: visionforge
+spec:
+  type: ClusterIP
+  selector:
+    app: visionforge
+  ports:
+    - port: 8000
+      targetPort: http
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: visionforge
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: visionforge
+  minReplicas: 2
+  maxReplicas: 6
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 120
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

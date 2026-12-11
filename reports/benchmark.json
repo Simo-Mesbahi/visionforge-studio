@@ -1,0 +1,374 @@
+{
+  "schema_version": 1,
+  "method": "Warm in-process inference; excludes image decoding, model loading and network.",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "machine": "x86_64",
+  "processor": "",
+  "python": "3.12.16",
+  "onnxruntime": "1.22.1",
+  "threads": 2,
+  "provider": "CPUExecutionProvider",
+  "warmup_per_image": 2,
+  "runs_per_image": 5,
+  "image_count": 3,
+  "comparisons": [
+    {
+      "model": "nanodet-plus",
+      "artifact_bytes": 3800954,
+      "artifact_sha256": "4b82da9944b88577175ee23a459dce2e26e6e4be573def65b1055dc2d9720186",
+      "samples": [
+        {
+          "file": "chelsea.jpg",
+          "detections": [
+            {
+              "class_id": 15,
+              "label": "cat",
+              "confidence": 0.555878,
+              "box": [
+                39.159,
+                0.0,
+                388.742,
+                288.695
+              ]
+            }
+          ],
+          "total_ms": [
+            28.961,
+            23.572,
+            25.44,
+            23.227,
+            25.323
+          ],
+          "inference_ms": [
+            21.795,
+            17.233,
+            18.237,
+            16.71,
+            19.331
+          ]
+        },
+        {
+          "file": "coffee.jpg",
+          "detections": [
+            {
+              "class_id": 41,
+              "label": "cup",
+              "confidence": 0.686295,
+              "box": [
+                164.425,
+                19.142,
+                411.63,
+                333.91
+              ]
+            },
+            {
+              "class_id": 60,
+              "label": "dining table",
+              "confidence": 0.570855,
+              "box": [
+                1.512,
+                3.955,
+                427.616,
+                392.106
+              ]
+            }
+          ],
+          "total_ms": [
+            22.658,
+            23.699,
+            23.032,
+            23.348,
+            23.23
+          ],
+          "inference_ms": [
+            16.31,
+            16.685,
+            15.912,
+            17.167,
+            16.61
+          ]
+        },
+        {
+          "file": "astronaut.jpg",
+          "detections": [
+            {
+              "class_id": 0,
+              "label": "person",
+              "confidence": 0.501916,
+              "box": [
+                3.629,
+                12.629,
+                380.134,
+                427.512
+              ]
+            },
+            {
+              "class_id": 0,
+              "label": "person",
+              "confidence": 0.459128,
+              "box": [
+                6.267,
+                126.861,
+                268.617,
+                511.515
+              ]
+            }
+          ],
+          "total_ms": [
+            24.065,
+            24.639,
+            23.581,
+            25.327,
+            23.744
+          ],
+          "inference_ms": [
+            16.715,
+            17.397,
+            16.552,
+            18.099,
+            16.882
+          ]
+        }
+      ],
+      "total_p50_ms": 23.699,
+      "total_p95_ms": 26.496,
+      "inference_p50_ms": 16.882,
+      "inference_p95_ms": 20.07
+    },
+    {
+      "model": "yolox-s",
+      "artifact_bytes": 35858002,
+      "artifact_sha256": "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063",
+      "samples": [
+        {
+          "file": "chelsea.jpg",
+          "detections": [
+            {
+              "class_id": 15,
+              "label": "cat",
+              "confidence": 0.902722,
+              "box": [
+                1.639,
+                0.987,
+                433.026,
+                296.926
+              ]
+            }
+          ],
+          "total_ms": [
+            158.007,
+            159.719,
+            204.664,
+            165.691,
+            164.0
+          ],
+          "inference_ms": [
+            148.795,
+            150.54,
+            195.172,
+            155.293,
+            154.595
+          ]
+        },
+        {
+          "file": "coffee.jpg",
+          "detections": [
+            {
+              "class_id": 41,
+              "label": "cup",
+              "confidence": 0.814569,
+              "box": [
+                165.618,
+                14.006,
+                421.969,
+                302.977
+              ]
+            },
+            {
+              "class_id": 60,
+              "label": "dining table",
+              "confidence": 0.540757,
+              "box": [
+                12.744,
+                3.536,
+                592.701,
+                392.206
+              ]
+            },
+            {
+              "class_id": 44,
+              "label": "spoon",
+              "confidence": 0.454807,
+              "box": [
+                323.666,
+                127.59,
+                413.366,
+                324.162
+              ]
+            }
+          ],
+          "total_ms": [
+            218.641,
+            161.812,
+            187.212,
+            234.133,
+            194.164
+          ],
+          "inference_ms": [
+            206.89,
+            152.373,
+            177.833,
+            222.434,
+            183.255
+          ]
+        },
+        {
+          "file": "astronaut.jpg",
+          "detections": [
+            {
+              "class_id": 0,
+              "label": "person",
+              "confidence": 0.921282,
+              "box": [
+                11.112,
+                22.55,
+                366.942,
+                503.599
+              ]
+            }
+          ],
+          "total_ms": [
+            165.04,
+            169.057,
+            180.538,
+            165.461,
+            225.902
+          ],
+          "inference_ms": [
+            154.728,
+            157.369,
+            169.49,
+            155.065,
+            214.892
+          ]
+        }
+      ],
+      "total_p50_ms": 169.057,
+      "total_p95_ms": 228.371,
+      "inference_p50_ms": 157.369,
+      "inference_p95_ms": 217.155
+    },
+    {
+      "model": "yolox-s-int8",
+      "artifact_bytes": 9079452,
+      "artifact_sha256": "01a3b0f400b30bc1e45230e991b2e499ab42622485a330021947333fbaf03935",
+      "samples": [
+        {
+          "file": "chelsea.jpg",
+          "detections": [
+            {
+              "class_id": 15,
+              "label": "cat",
+              "confidence": 0.862313,
+              "box": [
+                9.63,
+                0.0,
+                432.933,
+                298.286
+              ]
+            }
+          ],
+          "total_ms": [
+            529.926,
+            599.152,
+            780.812,
+            736.152,
+            620.656
+          ],
+          "inference_ms": [
+            520.297,
+            585.723,
+            767.238,
+            722.727,
+            606.014
+          ]
+        },
+        {
+          "file": "coffee.jpg",
+          "detections": [
+            {
+              "class_id": 41,
+              "label": "cup",
+              "confidence": 0.836183,
+              "box": [
+                176.202,
+                20.677,
+                405.992,
+                294.623
+              ]
+            },
+            {
+              "class_id": 60,
+              "label": "dining table",
+              "confidence": 0.539473,
+              "box": [
+                31.708,
+                0.0,
+                578.744,
+                400.0
+              ]
+            }
+          ],
+          "total_ms": [
+            538.073,
+            636.171,
+            549.485,
+            598.52,
+            525.438
+          ],
+          "inference_ms": [
+            528.02,
+            625.785,
+            537.845,
+            587.683,
+            512.494
+          ]
+        },
+        {
+          "file": "astronaut.jpg",
+          "detections": [
+            {
+              "class_id": 0,
+              "label": "person",
+              "confidence": 0.917103,
+              "box": [
+                10.855,
+                17.622,
+                380.907,
+                498.178
+              ]
+            }
+          ],
+          "total_ms": [
+            545.38,
+            579.376,
+            510.614,
+            531.189,
+            542.656
+          ],
+          "inference_ms": [
+            535.057,
+            567.036,
+            498.19,
+            520.587,
+            531.596
+          ]
+        }
+      ],
+      "total_p50_ms": 549.485,
+      "total_p95_ms": 749.55,
+      "inference_p50_ms": 537.845,
+      "inference_p95_ms": 736.08
+    }
+  ]
+}

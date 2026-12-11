@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="VisionForge Studio — private, on-device computer vision. Compare YOLOX and NanoDet on real images, videos and camera frames."
+    />
+    <meta name="color-scheme" content="light" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; worker-src 'self' blob:; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>VisionForge Studio · Computer Vision</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="stylesheet" href="styles/main.css" />
+    <script type="module" src="src/app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="./" aria-label="VisionForge Studio home">
+          <img src="logo.svg" alt="" width="38" height="38" />
+          <span
+            ><strong>VisionForge<span class="brand-accent">.</span></strong
+            ><span class="brand-sub">STUDIO / CV PLATFORM</span></span
+          >
+        </a>
+        <nav aria-label="Main navigation">
+          <button class="nav-button active" data-view="studio" aria-current="page">Studio</button>
+          <button class="nav-button" data-view="lab">Model lab</button>
+          <button class="nav-button" data-view="developers">Developers</button>
+        </nav>
+        <a
+          class="repo-link"
+          href="https://github.com/Simo-Mesbahi/visionforge-studio"
+          target="_blank"
+          rel="noopener noreferrer"
+          >GitHub <span aria-hidden="true">↗</span></a
+        >
+      </div>
+    </header>
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <div class="eyebrow"><span class="status-dot"></span> ON-DEVICE INFERENCE &nbsp; / &nbsp; v0.1</div>
+          <h1>Computer vision, <span>without the cloud.</span></h1>
+          <p>
+            Detect, inspect and compare real objects with open-source neural networks. Your images stay on
+            your device.
+          </p>
+        </div>
+        <div class="hero-detail">
+          <span class="tag green">LOCAL &amp; PRIVATE</span><strong>3 models · 80 classes</strong
+          ><span>ONNX Runtime · WebAssembly</span>
+        </div>
+      </section>
+      <div id="global-message" role="status" aria-live="polite" class="notice hidden"></div>
+      <section id="view-studio" aria-label="Inference studio">
+        <div class="workspace">
+          <aside class="controls">
+            <section class="panel configure source-panel">
+              <div class="panel-title">
+                <span class="step">01</span>
+                <h2>Source</h2>
+              </div>
+              <div class="segmented" aria-label="Input mode">
+                <button class="mode-button active" data-mode="images" aria-pressed="true">Images</button>
+                <button class="mode-button" data-mode="video" aria-pressed="false">Video</button>
+                <button class="mode-button" data-mode="camera" aria-pressed="false">Camera</button>
+              </div>
+              <div id="image-input">
+                <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" multiple hidden />
+                <button id="dropzone" class="dropzone" type="button">
+                  <span class="upload-mark" aria-hidden="true"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      width="24"
+                      height="24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    >
+                      <path d="M12 16V4m-5 5 5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" /></svg
+                  ></span>
+                  <strong>Drop images here</strong><span>or browse files · JPEG, PNG, WebP</span
+                  ><small>12 MiB each · up to 8 images</small>
+                </button>
+                <p class="minor-label">TRY A SAMPLE</p>
+                <div class="samples">
+                  <button class="sample-button" data-sample="coffee" title="Coffee cup">
+                    <img src="samples/coffee.jpg" alt="Coffee cup" /><span>Coffee</span>
+                  </button>
+                  <button class="sample-button" data-sample="chelsea" title="Chelsea the cat">
+                    <img src="samples/chelsea.jpg" alt="Chelsea the cat" /><span>Cat</span>
+                  </button>
+                  <button class="sample-button" data-sample="astronaut" title="Astronaut">
+                    <img src="samples/astronaut.jpg" alt="Astronaut" /><span>Person</span>
+                  </button>
+                </div>
+                <div id="queue" class="queue" aria-label="Selected images"></div>
+              </div>
+              <div id="video-input" class="hidden stack">
+                <input type="file" id="video-file" accept="video/mp4,video/webm,video/quicktime" hidden />
+                <button id="select-video" class="secondary full">Choose local video</button>
+                <p class="help">
+                  MP4 / WebM where supported · 100 MiB. Only the sampled frames are analyzed.
+                </p>
+                <div id="video-name" class="muted">No video selected.</div>
+                <label for="seek">Video position <span id="video-time">0:00</span></label>
+                <input id="seek" type="range" min="0" max="100" step=".1" value="0" disabled />
+              </div>
+              <div id="camera-input" class="hidden stack">
+                <button id="camera-start" class="secondary full">Enable camera</button>
+                <button id="camera-stop" class="secondary full" disabled>Disconnect camera</button>
+                <p class="help">
+                  Explicit permission required. Video is processed locally, without audio or uploads.
+                </p>
+              </div>
+            </section>
+            <section class="panel configure model-panel">
+              <div class="panel-title">
+                <span class="step">02</span>
+                <h2>Model &amp; settings</h2>
+              </div>
+              <label for="model-select">Model</label>
+              <select id="model-select"></select>
+              <div id="model-detail" class="model-detail"></div>
+              <label for="confidence">Confidence <output id="confidence-value">0.35</output></label>
+              <input type="range" id="confidence" min=".01" max=".99" step=".01" value=".35" />
+              <div class="range-labels"><span>More candidates</span><span>Higher confidence</span></div>
+              <label for="nms">NMS IoU <output id="nms-value">0.45</output></label>
+              <input type="range" id="nms" min=".05" max=".95" step=".05" value=".45" />
+              <label for="max-det">Maximum detections</label>
+              <select id="max-det">
+                <option>25</option>
+                <option selected>100</option>
+                <option>300</option>
+              </select>
+              <p class="help">These limits control the returned boxes, not model accuracy.</p>
+            </section>
+            <section class="action-panel">
+              <button id="run" class="primary full" disabled>
+                <span class="run-icon" aria-hidden="true">▶</span><span id="run-text">Run detection</span>
+              </button>
+              <button id="run-batch" class="secondary full hidden" disabled>Analyze entire batch</button>
+              <button id="stop" class="secondary full hidden">Stop analysis</button>
+              <div class="progress-track" aria-hidden="true">
+                <progress id="progress" max="100" value="0"></progress>
+              </div>
+              <p id="run-status" class="help" role="status" aria-live="polite">Initializing the studio…</p>
+              <div class="privacy-line">
+                <span aria-hidden="true">◆</span> No image upload · No account needed
+              </div>
+            </section>
+          </aside>
+          <div class="main-workspace">
+            <section class="panel preview-panel">
+              <div class="preview-head">
+                <div>
+                  <div class="panel-title">
+                    <span class="step">03</span>
+                    <h2>Inference preview</h2>
+                  </div>
+                  <p id="source-label" class="subtle">Choose a sample or upload a file</p>
+                </div>
+                <div class="preview-toggles">
+                  <label class="switch"><input type="checkbox" id="show-boxes" checked /> Boxes</label
+                  ><label class="switch"><input type="checkbox" id="show-labels" checked /> Labels</label>
+                </div>
+              </div>
+              <div id="viewport" class="viewport">
+                <canvas
+                  id="preview"
+                  width="960"
+                  height="540"
+                  role="img"
+                  aria-label="Image and detection bounding boxes"
+                  class="hidden"
+                ></canvas>
+                <div id="empty-preview" class="empty-preview">
+                  <img src="logo.svg" width="58" height="58" alt="" /><strong
+                    >Ready for visual inspection</strong
+                  ><span>Select an image to start.</span>
+                </div>
+                <video id="media" playsinline muted hidden></video>
+                <span id="preview-badge" class="preview-badge hidden">READY</span>
+              </div>
+              <div class="preview-foot">
+                <span id="resolution">No image loaded</span
+                ><span id="runtime-state"><span class="status-dot"></span> Local runtime</span>
+              </div>
+            </section>
+            <section class="metrics" aria-label="Inference metrics">
+              <div class="metric">
+                <span>Detected objects</span><strong id="kpi-count">—</strong
+                ><small id="kpi-classes">Across 80 classes</small>
+              </div>
+              <div class="metric">
+                <span>Model inference</span><strong id="kpi-infer">—</strong
+                ><small>Measured on your device</small>
+              </div>
+              <div class="metric">
+                <span>Pipeline latency</span><strong id="kpi-total">—</strong
+                ><small>Preprocess + infer + decode</small>
+              </div>
+              <div class="metric">
+                <span id="kpi-four-label">Mean confidence</span><strong id="kpi-confidence">—</strong
+                ><small id="kpi-four-caption">Not an accuracy metric</small>
+              </div>
+            </section>
+            <section class="panel results-panel">
+              <div class="results-head">
+                <div>
+                  <h2>Detection results</h2>
+                  <p id="result-meta" class="subtle">Measurements appear after a successful run.</p>
+                </div>
+                <div class="exports">
+                  <button id="export-json" class="secondary compact" disabled>JSON ↓</button
+                  ><button id="export-csv" class="secondary compact" disabled>CSV ↓</button
+                  ><button id="export-png" class="secondary compact" disabled>PNG ↓</button>
+                </div>
+              </div>
+              <div id="class-distribution" class="distribution"></div>
+              <div class="result-toolbar">
+                <label for="class-filter">Filter class</label
+                ><select id="class-filter">
+                  <option value="all">All classes</option></select
+                ><span id="result-count" class="muted">No detections yet</span>
+              </div>
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Object</th>
+                      <th>Confidence</th>
+                      <th>Bounding box (xyxy)</th>
+                      <th>Area</th>
+                    </tr>
+                  </thead>
+                  <tbody id="detection-table">
+                    <tr>
+                      <td colspan="4" class="empty-cell">Run detection to inspect the result.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section id="view-lab" class="hidden" aria-label="Model comparison laboratory">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">MODEL OBSERVABILITY</div>
+            <h2>Benchmark laboratory</h2>
+            <p>Compare different model architectures and precision profiles. No simulated results.</p>
+          </div>
+          <span class="tag">80 COCO categories</span>
+        </div>
+        <div id="model-cards" class="model-grid"></div>
+        <section class="panel lab-panel">
+          <div class="results-head">
+            <div>
+              <h2>Measure on this device</h2>
+              <p class="subtle">
+                One warm-up and three measured runs per model · same image · model-default thresholds.
+              </p>
+            </div>
+            <div class="exports">
+              <button id="benchmark-run" class="primary">Run benchmark</button
+              ><button id="benchmark-stop" class="secondary hidden">Cancel</button
+              ><button id="benchmark-export" class="secondary" disabled>Export JSON</button>
+            </div>
+          </div>
+          <div class="benchmark-selector">
+            <label for="benchmark-image">Benchmark input</label
+            ><select id="benchmark-image">
+              <option value="coffee">Coffee sample</option>
+              <option value="chelsea">Cat sample</option>
+              <option value="astronaut">Person sample</option>
+              <option value="current">Current image</option></select
+            ><span id="benchmark-status" class="help" role="status">Ready to benchmark.</span>
+          </div>
+          <div id="benchmark-bars" class="benchmark-bars"></div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>p50 total</th>
+                  <th>p95 total</th>
+                  <th>Objects (last run)</th>
+                  <th>Artifact</th>
+                  <th>State</th>
+                </tr>
+              </thead>
+              <tbody id="benchmark-table">
+                <tr>
+                  <td colspan="6" class="empty-cell">Run a benchmark to compare actual measured latency.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="help">
+            Latency excludes model loading, file decoding and screen rendering. Results depend on hardware,
+            browser, thermal state and precision. Confidence and counts do not establish accuracy.
+          </p>
+        </section>
+        <section class="panel lab-panel">
+          <h2>Reproducible Python reference</h2>
+          <p class="subtle" id="reference-env">Loading benchmark artifact…</p>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>p50 total</th>
+                  <th>p95 total</th>
+                  <th>p50 inference</th>
+                  <th>Images × runs</th>
+                </tr>
+              </thead>
+              <tbody id="reference-table"></tbody>
+            </table>
+          </div>
+          <p class="help">
+            Reference measurements are tied to the recorded test environment, not a guarantee for your device.
+            Upstream COCO mAP is separate.
+          </p>
+        </section>
+      </section>
+      <section id="view-developers" class="hidden" aria-label="Developer documentation">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">ENGINEERING &amp; MLOPS</div>
+            <h2>One registry. Two runtimes.</h2>
+            <p>
+              Run local inference in the browser or deploy a stateless Python API. Both consume verified ONNX
+              artifacts.
+            </p>
+          </div>
+          <a
+            class="secondary"
+            href="https://github.com/Simo-Mesbahi/visionforge-studio#readme"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Repository docs ↗</a
+          >
+        </div>
+        <section class="panel architecture">
+          <h2>System architecture</h2>
+          <div class="architecture-grid">
+            <div class="architecture-node">
+              <span class="minor-label">SOURCE</span><strong>Image · Video · Camera</strong
+              ><span>Media bounds, oriented RGB, letterbox</span>
+            </div>
+            <span class="architecture-arrow" aria-hidden="true">→</span>
+            <div class="architecture-node highlighted">
+              <span class="minor-label">RUNTIME</span><strong>ONNX engine</strong
+              ><span>Worker / WASM or Python / CPU / optional CUDA</span>
+            </div>
+            <span class="architecture-arrow" aria-hidden="true">→</span>
+            <div class="architecture-node">
+              <span class="minor-label">OUTPUT</span><strong>Detections + metrics</strong
+              ><span>Format validation, class-aware NMS, original coordinates</span>
+            </div>
+          </div>
+          <div class="architecture-registry">
+            <strong>Verified model registry</strong
+            ><span>Source · version · SHA-256 · dimensions · licenses</span>
+          </div>
+        </section>
+        <div class="developer-grid">
+          <section class="panel lab-panel">
+            <h2>Run the inference API</h2>
+            <p class="help">
+              Clone the repository and install Python 3.12. The public web demo does not depend on this API.
+            </p>
+            <pre><code>git clone https://github.com/Simo-Mesbahi/visionforge-studio.git
+cd visionforge-studio
+python -m venv .venv
+# Activate .venv, then:
+pip install -e .
+visionforge models fetch --all
+uvicorn visionforge.api:app --host 127.0.0.1 --port 8000</code></pre>
+            <p class="help">
+              Swagger UI: localhost:8000/docs. For remote access, configure an API key and a TLS reverse
+              proxy.
+            </p>
+          </section>
+          <section class="panel lab-panel">
+            <h2>Versioned endpoints</h2>
+            <div class="endpoint">
+              <span>GET</span><code>/health/live</code><small>Process liveness</small>
+            </div>
+            <div class="endpoint"><span>GET</span><code>/health/ready</code><small>Model ready</small></div>
+            <div class="endpoint"><span>GET</span><code>/v1/models</code><small>Registry</small></div>
+            <div class="endpoint">
+              <span class="post">POST</span><code>/v1/detect</code><small>Single image</small>
+            </div>
+            <div class="endpoint">
+              <span class="post">POST</span><code>/v1/detect/batch</code><small>Up to 8 images</small>
+            </div>
+            <div class="endpoint"><span>GET</span><code>/metrics</code><small>Prometheus</small></div>
+            <pre><code>curl -F "image=@sample.jpg" \
+  -F "model=yolox-s" \
+  http://localhost:8000/v1/detect</code></pre>
+          </section>
+          <section class="panel lab-panel">
+            <h2>Deployment</h2>
+            <p>
+              Static web assets: GitHub Pages via a CI-quality gate. API: Docker Compose with non-root
+              execution and explicit resource limits.
+            </p>
+            <pre><code>docker compose up --build -d
+curl http://127.0.0.1:8000/health/ready</code></pre>
+            <p class="help">Deployment templates and GPU prerequisites are documented in the repository.</p>
+          </section>
+          <section class="panel lab-panel">
+            <h2>Trust &amp; validation</h2>
+            <ul class="trust-list">
+              <li>SHA-256 and file-length verification</li>
+              <li>Same-origin model and WASM assets</li>
+              <li>No data retention or analytics in the public studio</li>
+              <li>Class-aware NMS, bounds checks and resource caps</li>
+              <li>COCO evaluator and warm-latency benchmark</li>
+              <li>CPU/GPU API deployment path; GPU not measured here</li>
+            </ul>
+          </section>
+        </div>
+      </section>
+      <footer>
+        <span>VisionForge Studio · Simo El Mesbahi</span
+        ><span
+          >Models: OpenCV Zoo / Apache-2.0 ·
+          <a href="samples/NOTICE.md" target="_blank" rel="noopener">Sample credits</a> ·
+          <a href="models/LICENSE-Apache-2.0.txt" target="_blank" rel="noopener">Model license</a></span
+        ><span>For experimentation, not safety-critical decisions.</span>
+      </footer>
+    </main>
+  </body>
+</html>

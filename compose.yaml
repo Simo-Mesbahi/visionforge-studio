@@ -1,0 +1,25 @@
+services:
+  visionforge:
+    build:
+      context: .
+    image: visionforge-studio:0.1.0
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      VF_PROVIDER: CPUExecutionProvider
+      VF_CACHE_SESSIONS: "1"
+      VF_ORT_THREADS: "2"
+      VF_MAX_CONCURRENT: "2"
+      VF_API_KEY: "${VF_API_KEY:-}"
+      VF_REQUIRE_API_KEY: "${VF_REQUIRE_API_KEY:-false}"
+    read_only: true
+    tmpfs:
+      - /tmp:size=100m,mode=1777
+    mem_limit: 1g
+    cpus: 2.0
+    pids_limit: 128
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true

@@ -1,0 +1,20 @@
+{
+  "name": "visionforge-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "On-device computer vision studio",
+  "scripts": {
+    "build": "python scripts/build_web.py",
+    "test": "node --test tests/js/*.test.js",
+    "serve": "python -m http.server 8000 --directory dist",
+    "format:check": "prettier --check 'web/**/*.js' 'web/**/*.html' 'web/**/*.css' 'tests/js/**/*.js'",
+    "format": "prettier --write 'web/**/*.js' 'web/**/*.html' 'web/**/*.css' 'tests/js/**/*.js'"
+  },
+  "dependencies": {
+    "onnxruntime-web": "1.22.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2"
+  }
+}

@@ -1,0 +1,12 @@
+.git
+.venv
+node_modules
+dist
+models/weights
+outputs
+*.pyc
+__pycache__
+.pytest_cache
+.ruff_cache
+.env*
+tests

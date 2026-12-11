@@ -1,0 +1,27 @@
+# Optional blueprint. No service is created by this file alone.
+# Free instances are suitable for evaluation only, not production SLAs.
+services:
+  - type: web
+    name: visionforge-inference
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health/ready
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: VF_API_KEY
+        generateValue: true
+      - key: VF_REQUIRE_API_KEY
+        value: "true"
+      - key: VF_DOCS
+        value: "false"
+      - key: VF_MODEL_IDS
+        value: nanodet-plus
+      - key: VF_DEFAULT_MODEL
+        value: nanodet-plus
+      - key: VF_MAX_CONCURRENT
+        value: "1"
+      - key: VF_ORT_THREADS
+        value: "1"
