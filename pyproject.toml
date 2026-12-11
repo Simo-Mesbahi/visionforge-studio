@@ -18,7 +18,7 @@ dependencies = [
   "python-multipart==0.0.32",
 ]
 [project.optional-dependencies]
-dev = ["pytest==8.4.2", "httpx==0.28.1", "ruff==0.12.12"]
+dev = ["pytest==8.4.2", "httpx==0.28.1", "ruff==0.12.12", "playwright==1.62.0", "pycocotools==2.0.10", "pip-audit==2.10.1"]
 eval = ["pycocotools==2.0.10"]
 [project.scripts]
 visionforge = "visionforge.cli:main"

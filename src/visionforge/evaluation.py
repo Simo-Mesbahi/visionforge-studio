@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .catalog import COCO_IDS
+from .catalog import CLASSES, COCO_IDS
 from .engine import Engine
 
 
@@ -28,6 +28,9 @@ def evaluate_coco(
     category_ids = sorted(set(gt.getCatIds()).intersection(COCO_IDS))
     if not category_ids:
         raise ValueError("No COCO category IDs found")
+    for cid in category_ids:
+        if gt.cats[cid]["name"] != CLASSES[COCO_IDS.index(cid)]:
+            raise ValueError(f"COCO category name does not match registry for category ID {cid}")
     image_root = image_root.resolve()
     predictions = []
     for image_id in image_ids:

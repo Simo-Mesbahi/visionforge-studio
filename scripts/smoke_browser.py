@@ -107,6 +107,31 @@ def smoke(executable=None, screenshot_dir=None):
             assert all(i["status"] == "ok" for i in json.loads(batch.value.path().read_text())["items"])
             print("PASS batch and data exports", flush=True)
 
+            # The batch report must remain exportable when the selected item failed.
+            page.locator("#file-input").set_input_files(
+                [
+                    {
+                        "name": "valid.jpg",
+                        "mimeType": "image/jpeg",
+                        "buffer": (ROOT / "web/samples/chelsea.jpg").read_bytes(),
+                    },
+                    {"name": "invalid.png", "mimeType": "image/png", "buffer": b"invalid"},
+                ]
+            )
+            expect(page.locator("#run-batch")).to_be_enabled(timeout=20000)
+            page.locator("#run-batch").click()
+            expect(page.locator("#run-batch")).to_be_enabled(timeout=195000)
+            assert "1/2 succeeded" in page.locator("#run-status").inner_text()
+            page.locator("#queue button").nth(1).click()
+            expect(page.locator("#global-message.error")).to_be_visible(timeout=20000)
+            expect(page.locator("#export-json")).to_be_enabled(timeout=20000)
+            with page.expect_download() as mixed:
+                page.locator("#export-json").click()
+            records = json.loads(mixed.value.path().read_text())["items"]
+            assert [i["status"] for i in records] == ["ok", "error"]
+            assert records[1]["error_stage"] == "decode"
+            print("PASS mixed batch, retained error and partial export", flush=True)
+
             page.locator("#file-input").set_input_files(
                 {"name": "bad.png", "mimeType": "image/png", "buffer": b"<invalid image>"}
             )

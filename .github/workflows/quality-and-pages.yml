@@ -47,6 +47,10 @@ jobs:
           npm run format:check
           node --check web/src/app.js
           node --check web/src/worker.js
+      - name: Scan runtime dependency advisories
+        run: |
+          python -m pip_audit -r requirements.lock.txt --no-deps --progress-spinner off
+          npm audit --omit=dev --audit-level=high
       - name: Fetch verified model artifacts and test actual Python inference
         env:
           VF_TEST_REAL: "1"

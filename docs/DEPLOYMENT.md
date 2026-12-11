@@ -28,7 +28,7 @@ visionforge models fetch --all
 uvicorn visionforge.api:app --host 127.0.0.1 --port 8000
 ```
 
-Local OpenAPI/Swagger: http://127.0.0.1:8000/docs
+Local OpenAPI/Swagger: http://127.0.0.1:8000/docs. When a key is configured, use the Swagger **Authorize** action for the documented X-API-Key security scheme.
 
 ```bash
 curl -F "image=@web/samples/coffee.jpg" -F "model=yolox-s" \
@@ -111,3 +111,17 @@ Test readiness, CPU/RSS and concurrency under representative image sizes,
 codec inputs, model mix and gateway limits. The container definitions and K8s
 manifest are deployment-ready references, not a claim of tested cluster
 capacity. The public CI verifies Python/browser workflows.
+
+## Reproduce the local load smoke test
+
+Start the API with `VF_MODEL_IDS=nanodet-plus`, `VF_DEFAULT_MODEL=nanodet-plus`,
+`VF_MAX_CONCURRENT=2`, `VF_ORT_THREADS=2` and one Uvicorn worker. In a second
+terminal (set the same API key if configured):
+
+```bash
+python scripts/load_test.py --requests 40 --concurrency 1 2 8 --output reports/load-test.json
+```
+
+This tool is intentionally loopback-only. It verifies explicit 429 backpressure
+rather than retrying or suppressing errors. See the recorded measurements in
+[LOAD_TEST.md](../reports/LOAD_TEST.md).

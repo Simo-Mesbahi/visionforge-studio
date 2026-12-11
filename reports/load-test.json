@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "model": "nanodet-plus",
+  "method": "Local HTTP requests; no automatic retries",
+  "scenarios": [
+    {
+      "concurrent_clients": 1,
+      "requests": 40,
+      "status_counts": {
+        "200": 40
+      },
+      "wall_seconds": 1.461,
+      "successful_requests_per_second": 27.372,
+      "successful_p50_ms": 38.345,
+      "successful_p95_ms": 41.628,
+      "provider": "CPUExecutionProvider"
+    },
+    {
+      "concurrent_clients": 2,
+      "requests": 40,
+      "status_counts": {
+        "200": 40
+      },
+      "wall_seconds": 0.817,
+      "successful_requests_per_second": 48.93,
+      "successful_p50_ms": 39.803,
+      "successful_p95_ms": 44.892,
+      "provider": "CPUExecutionProvider"
+    },
+    {
+      "concurrent_clients": 8,
+      "requests": 40,
+      "status_counts": {
+        "200": 4,
+        "429": 36
+      },
+      "wall_seconds": 0.098,
+      "successful_requests_per_second": 40.852,
+      "successful_p50_ms": 51.366,
+      "successful_p95_ms": 57.673,
+      "provider": "CPUExecutionProvider"
+    }
+  ]
+}

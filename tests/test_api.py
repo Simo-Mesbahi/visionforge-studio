@@ -56,7 +56,10 @@ def test_ready_liveness_and_auth(png):
         assert (
             "visionforge_inferences_total" in c.get("/metrics", headers={"x-api-key": "unit-secret"}).text
         )
-        assert "DetectionResult" in c.get("/openapi.json").json()["components"]["schemas"]
+        openapi = c.get("/openapi.json").json()
+        assert "DetectionResult" in openapi["components"]["schemas"]
+        assert openapi["components"]["securitySchemes"]["VisionForgeKey"]["name"] == "X-API-Key"
+        assert openapi["paths"]["/v1/detect"]["post"]["security"] == [{"VisionForgeKey": []}]
 
 
 def test_media_validation_and_options(png):

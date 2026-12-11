@@ -112,7 +112,12 @@ function updateButtons() {
   $("benchmark-image").disabled = state.busy;
   hide("benchmark-stop", !(state.busy && state.kind === "benchmark"));
   $("benchmark-export").disabled = !state.benchmark?.length || state.busy;
-  for (const id of ["export-json", "export-csv", "export-png"]) $(id).disabled = !result || state.busy;
+  const batchExport =
+    state.mode === "images" &&
+    state.sources.length > 1 &&
+    state.sources.some((item) => item.result || item.error);
+  $("export-json").disabled = state.busy || (!result && !batchExport);
+  for (const id of ["export-csv", "export-png"]) $(id).disabled = !result || state.busy;
   $("class-filter").disabled = !result;
   for (const b of $("queue").querySelectorAll("button")) b.disabled = state.busy;
 }
@@ -260,8 +265,11 @@ async function selectIndex(i, { quiet = false } = {}) {
       return false;
     }
     state.image = bitmap;
-    item.error = null;
-    if (!quiet) announce("");
+    if (item.errorStage === "decode") {
+      item.error = null;
+      item.errorStage = null;
+    }
+    if (!quiet) announce(item.error || "", !!item.error);
     status(
       item.result ? "Loaded previous result." : "Image ready. Run detection when ready.",
       item.result ? 100 : 0
@@ -273,6 +281,7 @@ async function selectIndex(i, { quiet = false } = {}) {
   } catch (error) {
     if (t !== state.decodeToken) return false;
     item.error = String(error.message || error);
+    item.errorStage = "decode";
     item.result = null;
     if (!quiet) announce(item.error, true);
     renderQueue();
@@ -442,8 +451,7 @@ async function startCamera() {
     state.stream = stream;
     const waiting = waitMedia("loadeddata");
     video.srcObject = stream;
-    await video.play();
-    await waiting;
+    await Promise.all([video.play(), waiting]);
     if (t !== state.mediaToken) return;
     state.frame = captured(video);
     announce("");
@@ -650,12 +658,14 @@ async function runSingle() {
     if (token !== state.token) return;
     item.result = { ...result, max_detections: opts.maxDetections, source: item.name };
     item.error = null;
+    item.errorStage = null;
     status(`Complete · ${result.detections.length} objects · ${fmt(result.timings_ms.total)} ms`, 100);
     renderQueue();
     renderResults();
   } catch (error) {
     if (token === state.token) {
       item.error = error.message;
+      item.errorStage = "inference";
       announce(error.message, true);
       status("Inference failed. Try again or choose another model.", 0);
       renderQueue();
@@ -682,10 +692,12 @@ async function runBatch() {
         if (token !== state.token) return;
         item.result = { ...result, max_detections: opts.maxDetections, source: item.name };
         item.error = null;
+        item.errorStage = null;
         success++;
       } catch (error) {
         if (token !== state.token) return;
         item.error = error.message;
+        item.errorStage = "inference";
         item.result = null;
       }
       renderQueue();
@@ -763,18 +775,18 @@ function jsonDownload(name, value) {
 }
 function exportJson() {
   const r = currentResult();
-  if (!r) return;
   if (state.mode === "images" && state.sources.length > 1) {
     jsonDownload("visionforge-batch.json", {
       schema_version: 1,
       items: state.sources.map((i) => ({
         file: i.name,
-        status: i.result ? "ok" : i.error ? "error" : "pending",
+        status: i.error ? "error" : i.result ? "ok" : "pending",
         result: i.result,
         error: i.error,
+        error_stage: i.errorStage || null,
       })),
     });
-  } else jsonDownload("visionforge-detections.json", r);
+  } else if (r) jsonDownload("visionforge-detections.json", r);
 }
 function csvExport() {
   const r = currentResult();

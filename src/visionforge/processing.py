@@ -152,14 +152,7 @@ def nms(
     return kept
 
 
-def postprocess(
-    outputs: dict[str, np.ndarray],
-    spec: dict,
-    transform: Transform,
-    confidence: float,
-    iou: float,
-    max_detections: int = 100,
-) -> list[dict]:
+def validate_options(confidence: float, iou: float, max_detections: int) -> None:
     if not (
         math.isfinite(confidence)
         and math.isfinite(iou)
@@ -168,6 +161,17 @@ def postprocess(
         and 1 <= max_detections <= 300
     ):
         raise ValueError("Detection parameters outside allowed range")
+
+
+def postprocess(
+    outputs: dict[str, np.ndarray],
+    spec: dict,
+    transform: Transform,
+    confidence: float,
+    iou: float,
+    max_detections: int = 100,
+) -> list[dict]:
+    validate_options(confidence, iou, max_detections)
     decoder = _yolox if spec["architecture"] == "yolox" else _nanodet
     boxes, scores, ids = decoder(outputs, spec)
     boxes = transform.original(boxes)

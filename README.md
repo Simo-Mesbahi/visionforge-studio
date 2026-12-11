@@ -76,8 +76,9 @@ flowchart LR
 
 ## Measured performance
 
-See [the measured CPU benchmark](reports/BENCHMARK.md) and the
-[raw per-run JSON](reports/benchmark.json). Execute the model laboratory on
+See [the measured CPU benchmark](reports/BENCHMARK.md),
+[raw per-run JSON](reports/benchmark.json), and [local API load test](reports/LOAD_TEST.md).
+The first test of the deployed workflow validated the real browser pipeline and Docker container. Execute the model laboratory on
 your own hardware to compare warm p50/p95 in WebAssembly. These three sample
 images are not a model-accuracy benchmark. The included evaluator performs
 official COCO metric calculations against externally supplied labeled data.
@@ -151,6 +152,8 @@ docs/               architecture, model cards, deployment and roadmap
 ```
 
 ## Verification
+
+[Dependency advisory scan](reports/DEPENDENCY_AUDIT.md) · [Validation boundaries](docs/ROADMAP.md).
 
 ```bash
 pip install -r requirements-dev.txt

@@ -11,9 +11,10 @@ from collections import Counter
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, Security, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.security import APIKeyHeader
 
 from . import __version__
 from .catalog import CLASSES, ModelError
@@ -151,7 +152,7 @@ def create_app(
     key = os.getenv("VF_API_KEY", "") if api_key is None else api_key
     if os.getenv("VF_REQUIRE_API_KEY", "false").lower() == "true" and not key:
         raise RuntimeError("API key is required for this deployment")
-    slots = concurrency or int(os.getenv("VF_MAX_CONCURRENT", "2"))
+    slots = int(os.getenv("VF_MAX_CONCURRENT", "2")) if concurrency is None else concurrency
     if not 1 <= slots <= 16:
         raise ValueError("Invalid concurrency limit")
     metrics = Metrics()
@@ -180,6 +181,11 @@ def create_app(
         lifespan=lifespan,
     )
     app.add_middleware(RequestGuard, key=key, concurrency=slots, metrics=metrics)
+    secured = (
+        [Security(APIKeyHeader(name="X-API-Key", scheme_name="VisionForgeKey", auto_error=False))]
+        if key
+        else []
+    )
 
     def get_engine(request: Request):
         if getattr(request.app.state, "engine", None) is None:
@@ -217,15 +223,15 @@ def create_app(
         engine = get_engine(request)
         return {"status": "ready", "default_model": engine.default, "provider": engine.provider}
 
-    @app.get("/v1/models")
+    @app.get("/v1/models", dependencies=secured)
     def models(request: Request):
         return {"schema_version": 1, "models": get_engine(request).list_models(), "classes": CLASSES}
 
-    @app.get("/metrics", response_class=PlainTextResponse)
+    @app.get("/metrics", response_class=PlainTextResponse, dependencies=secured)
     def prometheus():
         return metrics.render()
 
-    @app.post("/v1/detect", response_model=DetectionResult)
+    @app.post("/v1/detect", response_model=DetectionResult, dependencies=secured)
     async def detect_one(
         request: Request,
         image: Annotated[UploadFile, File()],
@@ -243,7 +249,7 @@ def create_app(
         finally:
             await image.close()
 
-    @app.post("/v1/detect/batch", response_model=BatchResponse)
+    @app.post("/v1/detect/batch", response_model=BatchResponse, dependencies=secured)
     async def detect_batch(
         request: Request,
         images: Annotated[list[UploadFile], File()],
