@@ -12,7 +12,7 @@
     "format": "prettier --write 'web/**/*.js' 'web/**/*.html' 'web/**/*.css' 'tests/js/**/*.js'"
   },
   "dependencies": {
-    "onnxruntime-web": "1.22.0"
+    "onnxruntime-web": "1.31.1"
   },
   "devDependencies": {
     "prettier": "^3.6.2"
